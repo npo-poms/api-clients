@@ -424,6 +424,7 @@ public class NpoApiMediaUtil implements MediaProvider {
                             }
                             MediaChange change = changes.next();
                             currentSince = change.asSince();
+                            log.debug("Received {}", change);
                             listener.accept(currentSince, change);
                             effectiveParameters = parameters.withMediaSince(currentSince);
 
