@@ -5,7 +5,7 @@
   <parent>
     <groupId>nl.vpro.poms.api-clients</groupId>
     <artifactId>api-client-parent</artifactId>
-    <version>8.18-SNAPSHOT</version>
+    <version>9.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>client-core</artifactId>
@@ -19,7 +19,7 @@
       <artifactId>lombok</artifactId>
     </dependency>
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
+      <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
     <dependency>

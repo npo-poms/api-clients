@@ -9,12 +9,12 @@ import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.meeuw.collections.CloseableIterator;
 
 import nl.vpro.api.client.frontend.NpoApiClients;
 import nl.vpro.domain.api.IdList;
 import nl.vpro.domain.api.MultipleEntry;
 import nl.vpro.domain.page.Page;
-import nl.vpro.util.CloseableIterator;
 import nl.vpro.util.Env;
 
 import static org.assertj.core.api.Assertions.assertThat;

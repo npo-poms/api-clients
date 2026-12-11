@@ -9,11 +9,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import nl.vpro.domain.api.media.*;
 import nl.vpro.domain.api.profile.exception.ProfileNotFoundException;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,11 +33,11 @@ class NpoApiClientsMediaITest {
     }
 
     @Test
-    void testDescendants() throws JsonProcessingException, ProfileNotFoundException {
+    void testDescendants() throws ProfileNotFoundException {
         MediaForm form =
             MediaFormBuilder.form().build();
 
-        log.info(Jackson2Mapper.getLenientInstance().writeValueAsString(form));
+        log.info(Jackson3Mapper.getLenientInstance().writer().writeValueAsString(form));
 
         MediaSearchResult result = clients.getMediaService().findDescendants(form, "POMS_S_NTR_3779230", null, null, 0L, 4);
 
@@ -48,11 +47,11 @@ class NpoApiClientsMediaITest {
 
 
     @Test
-    void testFindInProfile() throws JsonProcessingException, ProfileNotFoundException {
+    void testFindInProfile() throws ProfileNotFoundException {
         MediaForm form =
             MediaFormBuilder.form().build();
 
-        log.info(Jackson2Mapper.getLenientInstance().writeValueAsString(form));
+        log.info(Jackson3Mapper.getLenientInstance().writer().writeValueAsString(form));
 
         MediaSearchResult result = clients.getMediaService().find(form, "netinnl", null, 0L, 10);
 
@@ -62,11 +61,11 @@ class NpoApiClientsMediaITest {
 
 
     @Test
-    void testDescendantsProperties() throws JsonProcessingException, ProfileNotFoundException {
+    void testDescendantsProperties() throws ProfileNotFoundException {
         MediaForm form =
             MediaFormBuilder.form().build();
 
-        log.info(Jackson2Mapper.getLenientInstance().writeValueAsString(form));
+        log.info(Jackson3Mapper.getLenientInstance().writer().writeValueAsString(form));
         clients.setProperties("none");
 
         MediaSearchResult result = clients.getMediaService().findDescendants(form, "POMS_S_EO_179639", null, null, 0L, 4);

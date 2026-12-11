@@ -38,7 +38,7 @@ import nl.vpro.api.rs.v3.thesaurus.ThesaurusRestService;
 import nl.vpro.domain.api.Error;
 import nl.vpro.domain.api.profile.Profile;
 import nl.vpro.domain.media.MediaObject;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.jmx.Description;
 import nl.vpro.logging.simple.Level;
 import nl.vpro.logging.simple.SimpleLogger;
@@ -231,7 +231,7 @@ public class NpoApiClients extends AbstractApiClient {
         String properties,
         String profile,
         Integer max,
-        Jackson2Mapper objectMapper,
+        Jackson3Mapper objectMapper,
         String mbeanName,
         ClassLoader classLoader,
         String userAgent,

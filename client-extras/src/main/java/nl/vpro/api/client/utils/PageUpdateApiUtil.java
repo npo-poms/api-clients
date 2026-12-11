@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.net.SocketException;
 import java.util.HashMap;
@@ -21,13 +20,15 @@ import java.util.function.Function;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.impl.execchain.RequestAbortedException;
 
+import tools.jackson.core.JacksonException;
+
 import nl.vpro.api.client.pages.PageUpdateApiClient;
 import nl.vpro.domain.classification.ClassificationService;
 import nl.vpro.domain.media.MediaObject;
 import nl.vpro.domain.page.Page;
 import nl.vpro.domain.page.PageIdMatch;
 import nl.vpro.domain.page.update.*;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.rs.client.Utils;
 
 /**
@@ -41,8 +42,8 @@ public class PageUpdateApiUtil {
     private static final Function<Object, String> JACKSON = input -> {
         StringWriter writer = new StringWriter();
         try {
-            Jackson2Mapper.getInstance().writer().writeValue(writer, input);
-        } catch (IOException e) {
+            Jackson3Mapper.getInstance().writer().writeValue(writer, input);
+        } catch (JacksonException e) {
             log.error(e.getMessage(), e);
         }
         return writer.toString();

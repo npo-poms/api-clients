@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import org.meeuw.collections.CloseableIterator;
+
 import com.google.common.collect.Lists;
 
 import nl.vpro.api.client.frontend.NpoApiClients;
@@ -16,7 +18,6 @@ import nl.vpro.domain.api.page.*;
 import nl.vpro.domain.page.Embed;
 import nl.vpro.domain.page.Page;
 import nl.vpro.util.BatchedReceiver;
-import nl.vpro.util.CloseableIterator;
 
 /**
  * Utility that wraps some 'pages' endpoint of the NPO frontend API. {@link NpoApiClients}

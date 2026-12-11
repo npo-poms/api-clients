@@ -30,7 +30,7 @@ import nl.vpro.api.client.frontend.NpoApiClients;
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.api.media.*;
 import nl.vpro.domain.media.*;
-import nl.vpro.jackson2.JsonArrayIterator;
+import nl.vpro.jackson3.JsonArrayIterator;
 import nl.vpro.util.TimeUtils;
 
 import static nl.vpro.api.client.utils.ChangesFeedParameters.changesParameters;

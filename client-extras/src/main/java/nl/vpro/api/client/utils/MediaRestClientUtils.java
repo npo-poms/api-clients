@@ -27,7 +27,7 @@ import nl.vpro.domain.api.media.*;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.subtitles.Subtitles;
 import nl.vpro.domain.subtitles.SubtitlesId;
-import nl.vpro.jackson2.JsonArrayIterator;
+import nl.vpro.jackson3.JsonArrayIterator;
 import nl.vpro.logging.simple.Level;
 import nl.vpro.poms.shared.Headers;
 import nl.vpro.util.FileCachingInputStream;
@@ -272,27 +272,23 @@ public class MediaRestClientUtils {
 
     public static CountedIterator<MediaObject> iterate(Supplier<Response> response, boolean progressLogging, String filePrefix) {
         return new LazyIterator<>(() -> {
-            try {
-                final Response res = response.get();
-                final InputStream inputStream = toInputStream(res);
-                // Cache the stream to a file first.
-                // If we don't do this, the stream seems to be inadvertedly truncated sometimes if the client doesn't consume the iterator fast enough.
-                final FileCachingInputStream cacheToFile = FileCachingInputStream.builder()
-                    .filePrefix(filePrefix)
-                    .batchSize(1000000L)
-                    .logger(log)
-                    .progressLogging(progressLogging)
-                    .input(inputStream)
-                    .build();
-                return JsonArrayIterator.<MediaObject>builder()
-                    .inputStream(cacheToFile)
-                    .valueClass(MediaObject.class)
-                    .callback(() -> closeQuietly(inputStream, cacheToFile, res))
-                    .logger(log)
-                    .build();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+            final Response res = response.get();
+            final InputStream inputStream = toInputStream(res);
+            // Cache the stream to a file first.
+            // If we don't do this, the stream seems to be inadvertedly truncated sometimes if the client doesn't consume the iterator fast enough.
+            final FileCachingInputStream cacheToFile = FileCachingInputStream.builder()
+                .filePrefix(filePrefix)
+                .batchSize(1000000L)
+                .logger(log)
+                .progressLogging(progressLogging)
+                .input(inputStream)
+                .build();
+            return JsonArrayIterator.<MediaObject>builder()
+                .inputStream(cacheToFile)
+                .valueClass(MediaObject.class)
+                .callback(() -> closeQuietly(inputStream, cacheToFile, res))
+                .logger(log)
+                .build();
         });
     }
 

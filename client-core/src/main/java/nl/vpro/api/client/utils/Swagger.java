@@ -14,9 +14,9 @@ import java.util.regex.Pattern;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-import com.fasterxml.jackson.core.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import nl.vpro.poms.shared.Headers;
 import nl.vpro.rs.client.VersionResult;
@@ -50,8 +50,7 @@ public class Swagger {
             if (timeout == null) {
                 timeout = Duration.ofSeconds(30);
             }
-            final ObjectMapper mapper = new ObjectMapper();
-            final JsonFactory factory = new JsonFactory();
+            final JsonMapper mapper = JsonMapper.shared();
 
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(url)
@@ -63,9 +62,8 @@ public class Swagger {
             HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
             if (response.statusCode() == 200) {
                 try (InputStream stream = response.body()) {
-                    JsonParser jp = factory.createParser(stream);
-                    JsonNode openapi = mapper.readTree(jp);
-                    String versionString = openapi.get("info").get("version").asText();
+                    JsonNode openapi = mapper.readTree(stream);
+                    String versionString = openapi.get("info").get("version").asString();
                     return VersionResult.builder().version(getVersion(versionString, defaultVersion)).available(true).build();
                 }
             } else {
@@ -75,7 +73,7 @@ public class Swagger {
         } catch(ConnectException ex) {
             log.warn(url + ": " + ex.getClass().getName() + ":" + ex.getMessage());
             return VersionResult.builder().version(defaultVersion).available(false).build();
-        } catch (JsonParseException ex) {
+        } catch (StreamReadException ex) {
             log.warn(url + ": " + ex.getMessage(), ex);
             return VersionResult.builder().version(defaultVersion).available(false).build();
 		} catch (IOException | InterruptedException ex) {

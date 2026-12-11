@@ -5,10 +5,8 @@ import java.io.*;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.page.update.*;
-import nl.vpro.jackson2.JsonArrayIterator;
+import nl.vpro.jackson3.JsonArrayIterator;
 import nl.vpro.rs.pages.update.PageUpdateRestService;
 
 /**
@@ -25,13 +23,9 @@ public class ReindexFromCouchdb {
     @Test
     public void reindex() throws IOException {
         JsonArrayIterator<PageUpdate> update =
-                new JsonArrayIterator<>(new FileInputStream(new File("/tmp/pageupdates.json")), (jp, tree) -> {
-            try {
-                return jp.getCodec().treeToValue(tree.get("doc"), PageUpdate.class);
-            } catch (JsonProcessingException e) {
-                throw new JsonArrayIterator.ValueReadException(e);
-            }
-        });
+                new JsonArrayIterator<>(new FileInputStream(new File("/tmp/pageupdates.json")), (reader, tree) ->
+                    reader.treeToValue(tree.get("doc"), PageUpdate.class)
+                );
         long count = 0;
         PageUpdateRestService restService = client.getPageUpdateRestService();
         LOOP:
