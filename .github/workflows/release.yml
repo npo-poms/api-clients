@@ -67,7 +67,7 @@ jobs:
           mvn -P${PROFILES} --batch-mode -Darguments=-DskipTests release:perform
         env:
           MAVEN_USERNAME: ${{ inputs.publishTo == 'github' && github.actor || secrets.CENTRAL_USERNAME }}
-          # the packages are linked to npo-poms/poms-parent, so this workflow's GITHUB_TOKEN can only write them if
-          # npo-poms/api-clients has write access in each package's 'Manage Actions access'. Otherwise provide a token with write:packages.
+          # the packages are linked to npo-poms/api-clients (see distributionManagement in pom.xml), so this workflow's
+          # GITHUB_TOKEN can write them. A GH_PACKAGES_TOKEN secret (classic token with write:packages) takes precedence.
           MAVEN_PASSWORD: ${{ inputs.publishTo == 'github' && (secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN) || secrets.CENTRAL_PASSWORD }}
           GPG_PASSPHRASE: ${{ secrets.GPG_SECRET_KEY_PASSPHRASE }}

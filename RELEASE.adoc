@@ -9,10 +9,13 @@ There are two ways to release this project. Both use GitHub Actions workflows th
 The *release* workflow asks where to publish (`publishTo`):
 
 `central` (default):: Maven Central. Central has a monthly limit on the number of releases.
-`github`:: GitHub Packages, at `https://maven.pkg.github.com/npo-poms/poms-parent` (the default
-`distributionManagement` of poms-parent). The packages are linked to `npo-poms/poms-parent`, so the
-workflow's `GITHUB_TOKEN` can only write them if `npo-poms/api-clients` has write access in each
-package's _Manage Actions access_. Otherwise, set a `GH_PACKAGES_TOKEN` secret with `write:packages`.
+`github`:: GitHub Packages, at `https://maven.pkg.github.com/npo-poms/api-clients` (the
+`distributionManagement` in `pom.xml` and `client-bom/pom.xml`). The packages are linked to this repository,
+so the workflow's own `GITHUB_TOKEN` can write them; nothing needs to be configured. (Maven packages take
+their permissions from the repository they are linked to; they have no _Manage Actions access_ of their
+own.) Users of the packages need `https://maven.pkg.github.com/npo-poms/api-clients` as a repository. A
+`GH_PACKAGES_TOKEN` secret (classic token with `write:packages`), if present, is used instead of
+`GITHUB_TOKEN`.
 
 Running *build* (`maven.yml`) by hand gives the same choice. On a push it always deploys the snapshots to
 Maven Central.

@@ -17,6 +17,23 @@
     <tag>HEAD</tag>
   </scm>
 
+  <!--
+    Publish to GitHub Packages linked to this repository (instead of poms-parent's default npo-poms/poms-parent),
+    so that this repository's workflows can write them with their own GITHUB_TOKEN.
+  -->
+  <distributionManagement>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages</name>
+      <url>https://maven.pkg.github.com/npo-poms/api-clients</url>
+    </repository>
+    <snapshotRepository>
+      <id>github</id>
+      <name>GitHub Packages</name>
+      <url>https://maven.pkg.github.com/npo-poms/api-clients</url>
+    </snapshotRepository>
+  </distributionManagement>
+
   <licenses>
     <license>
       <name>The Apache Software License, Version 2.0</name>
