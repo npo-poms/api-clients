@@ -1,17 +1,81 @@
-= releasing
+= Releasing
+:toc:
 
-[source,bash]
-----
-mvn release:branch -B
-git checkout REL-5.13-SNAPSHOT
-mvn -Pdeploy,ossrh release:prepare release:perform -B
-----
+There are two ways to release this project. Both use GitHub Actions workflows that you start by hand
+(_Actions_ → workflow → _Run workflow_), and both tag the release `REL-<version>`.
 
-If sonatype down, we can also deploy to vpro-nexus (the artifacts aren't publically available then)
+== Where to publish
 
+The *release* workflow asks where to publish (`publishTo`):
 
-[source, bash]
-----
-mvn -Pdeploy,vpro-nexus release:prepare release:perform -B
+`central` (default):: Maven Central. Central has a monthly limit on the number of releases.
+`github`:: GitHub Packages, at `https://maven.pkg.github.com/npo-poms/poms-parent` (the default
+`distributionManagement` of poms-parent). The packages are linked to `npo-poms/poms-parent`, so the
+workflow's `GITHUB_TOKEN` can only write them if `npo-poms/api-clients` has write access in each
+package's _Manage Actions access_. Otherwise, set a `GH_PACKAGES_TOKEN` secret with `write:packages`.
 
-----
+Running *build* (`maven.yml`) by hand gives the same choice. On a push it always deploys the snapshots to
+Maven Central.
+
+== Classic flow: via a release branch
+
+Use this normally. `main` is free for development again as soon as the branch exists.
+
+. Run *create release branch* (`branch.yml`) on `main`.
++
+This creates the branch `REL-x.y-SNAPSHOT`, with version `x.y.0-SNAPSHOT`, and moves `main` on to
+`x.(y+1)-SNAPSHOT`.
+. Run *release* (`release.yml`) on that `REL-x.y-SNAPSHOT` branch.
++
+This releases `x.y.0` and moves the branch on to `x.y.1-SNAPSHOT`.
+. For fixes: commit (or cherry-pick) them on the release branch and run *release* on it again,
+  which gives `x.y.1`, `x.y.2`, ...
+
+Fixes made on the release branch have to be brought to `main` separately (merge or cherry-pick), and
+vice versa.
+
+== Releasing directly from `main`
+
+Run *release* (`release.yml`) on `main`. With `main` at `x.y-SNAPSHOT`, this releases `x.y.0` and
+moves `main` on to `x.y.1-SNAPSHOT`. Further releases from `main` only raise the patch version:
+`x.y.1`, `x.y.2`, ...
+
+This is handy in the period right after a major release. Downstream projects can already be fixed
+against the snapshots on `main`, while the minor fixes that are still to be expected go straight
+into `main`, and need not all be cherry-picked to a release branch.
+
+Things to keep in mind:
+
+* The release pushes its commits and tag to `main` at the end. If someone pushes to `main` while the
+  release runs, that push is rejected and the release fails. Don't push to `main` during a release.
+* Once things calm down, go back to the classic flow: run *create release branch* on `main`. With
+  `main` at `x.y.z-SNAPSHOT`, this creates the branch `REL-x.y.z-SNAPSHOT`, which continues with
+  `x.y.z-SNAPSHOT`, and moves `main` on to `x.(y+1)-SNAPSHOT`. Only creating a release branch raises
+  the minor version.
+
+== Versions at a glance
+
+[cols="2,2,3,2",options="header"]
+|===
+| Workflow | Version on `main` | Release / branch | `main` continues at
+
+| *release* on `main`
+| `9.0-SNAPSHOT`
+| releases `9.0.0`
+| `9.0.1-SNAPSHOT`
+
+| *release* on `main`
+| `9.0.1-SNAPSHOT`
+| releases `9.0.1`
+| `9.0.2-SNAPSHOT`
+
+| *create release branch*
+| `9.0-SNAPSHOT`
+| branch `REL-9.0-SNAPSHOT` at `9.0.0-SNAPSHOT`
+| `9.1-SNAPSHOT`
+
+| *create release branch*
+| `9.0.2-SNAPSHOT`
+| branch `REL-9.0.2-SNAPSHOT` at `9.0.2-SNAPSHOT`
+| `9.1-SNAPSHOT`
+|===
