@@ -17,6 +17,9 @@ package's _Manage Actions access_. Otherwise, set a `GH_PACKAGES_TOKEN` secret w
 Running *build* (`maven.yml`) by hand gives the same choice. On a push it always deploys the snapshots to
 Maven Central.
 
+If a release got tagged, but deploying it failed (e.g. a 403 from GitHub Packages), don't release again: run
+*deploy release* (`deploy-release.yml`) with the tag (e.g. `REL-9.0.0`) to deploy just that.
+
 == Classic flow: via a release branch
 
 Use this normally. `main` is free for development again as soon as the branch exists.

@@ -1,0 +1,57 @@
+---
+name: deploy release
+run-name: Deploying ${{ inputs.tag }} by ${{ github.actor }} -> ${{ inputs.publishTo }}
+on:
+  # Manual fallback only: release.yml already deploys in release:perform.
+  # Use this when release:prepare succeeded (tag pushed), but release:perform failed.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag to deploy, e.g. REL-9.0.0'
+        required: true
+        type: string
+      publishTo:
+        description: 'Where to publish the release (maven central has a monthly limit on number of releases)'
+        required: true
+        default: 'central'
+        type: choice
+        options:
+          - central
+          - github
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      MAVEN_ARGS: '--no-transfer-progress --color always'
+      # see release.yml
+      PROFILES: ${{ inputs.publishTo == 'github' && 'deploy' || 'deploy,central' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+          cache: maven
+          server-id: ${{ inputs.publishTo }}
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
+      - uses: stCarolas/setup-maven@v5
+        # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
+        with:
+          maven-version: 3.9.16
+      - name: Deploy release
+        run: |
+          echo "${{ inputs.tag }} -> ${{ inputs.publishTo }} ($PROFILES)"
+          mvn -P${PROFILES} --batch-mode -DskipTests deploy
+        env:
+          MAVEN_USERNAME: ${{ inputs.publishTo == 'github' && github.actor || secrets.CENTRAL_USERNAME }}
+          # see release.yml
+          MAVEN_PASSWORD: ${{ inputs.publishTo == 'github' && (secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN) || secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_SECRET_KEY_PASSPHRASE }}
