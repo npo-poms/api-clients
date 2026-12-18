@@ -422,6 +422,11 @@ public class NpoApiMediaUtil implements MediaProvider {
                                 log.info("Breaking with remaining changes because thread {} is marked interrupted", Thread.currentThread());
                                 break;
                             }
+                            if (!doWhile.getAsBoolean()) {
+                                // don't consume the rest of a (possibly long) changes call when we were asked to stop
+                                log.info("Breaking with remaining changes because doWhile condition became false");
+                                break;
+                            }
                             MediaChange change = changes.next();
                             currentSince = change.asSince();
                             log.debug("Received {}", change);
